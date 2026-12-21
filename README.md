@@ -234,6 +234,8 @@ miku-miku-reservation-extension
 
 확장 프로그램이 부르는 받기 API(`/api/template-collects/**`)는 로그인 토큰만 보고 관리자 여부는 보지 않는다. 서버는 받기 작업을 만든 사람의 작업만 다루고, CORS에서 이 경로만 확장 프로그램 출처(`chrome-extension://*`)를 허용한다.
 
+![템플릿 사진 받기 시퀀스 다이어그램](doc/readme/template-collect-sequence.svg)
+
 ### 처리 흐름
 
 1. **받기 시작**: 앱이 받기 작업을 만든 뒤 `MIKU_TEMPLATE_COLLECT_START`(받기 작업 id, 로그인 토큰)를 보내면 `app-bridge.js`가 서비스 워커에 전달하고 `MIKU_TEMPLATE_COLLECT_ACCEPTED`로 응답한다. 앱은 1.5초 안에 응답이 없으면 확장 프로그램이 없거나 1.1.0 미만으로 판단한다
