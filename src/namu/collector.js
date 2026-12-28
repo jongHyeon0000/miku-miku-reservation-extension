@@ -231,7 +231,7 @@ const toImageFileName = (url) => {
 
 /** 받은 문서를 올린다. 실패하면 받기 실패로 한 번 더 올리고, 그래도 안 되면 건너뛴 목록에 둔다 */
 const uploadDocument = async (token, collectJobId, page) => {
-  const path = '/api/template-collect/' + collectJobId + '/items/' + page.collectItemId + '/document';
+  const path = '/api/admin/template-collect/' + collectJobId + '/items/' + page.collectItemId + '/document';
   const fetched = await fetchDocument(page.pageUrl);
   const res = await callApi(token, 'PUT', path, fetched);
 
@@ -249,7 +249,7 @@ const uploadDocument = async (token, collectJobId, page) => {
 
 /** 받은 사진을 올린다 (multipart: file, httpStatus). 실패하면 받기 실패로 한 번 더 올리고, 그래도 안 되면 건너뛴 목록에 둔다 */
 const uploadImage = async (token, collectJobId, image) => {
-  const path = '/api/template-collect/' + collectJobId + '/candidates/' + image.collectCandidateId + '/image';
+  const path = '/api/admin/template-collect/' + collectJobId + '/candidates/' + image.collectCandidateId + '/image';
   const fetched = await fetchCandidateImage(image.imageUrl);
   const form = new FormData();
   form.append('httpStatus', String(fetched.httpStatus));
@@ -287,7 +287,7 @@ const toPendingKey = (documents, images) => {
  * 문서를 올리면 서버가 후보 사진을 새로 만들어서, 끝날 때까지 받을 목록을 다시 묻는다. 같은 받을 목록이 3번 연속 나오면 같은 항목 반복으로 멈춘다.
  */
 const collectRound = async (state) => {
-  const pending = await callApi(state.token, 'GET', '/api/template-collect/' + state.collectJobId + '/pending');
+  const pending = await callApi(state.token, 'GET', '/api/admin/template-collect/' + state.collectJobId + '/pending');
 
   if (!pending.ok || !pending.data) {
     return true;
@@ -345,7 +345,7 @@ const stopCollect = async (error) => {
   const failDetail = error instanceof CollectFailError ? error.message : String(error);
 
   try {
-    await callApi(state.token, 'PATCH', '/api/template-collect/' + state.collectJobId + '/fail', {
+    await callApi(state.token, 'PATCH', '/api/admin/template-collect/' + state.collectJobId + '/fail', {
       failReason: failReason,
       failDetail: failDetail.slice(0, FAIL_DETAIL_MAX),
     });
