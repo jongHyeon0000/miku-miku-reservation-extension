@@ -2,7 +2,7 @@
  * background (service worker).
  * 1. 이미지 받기: 네이버 페이지에서 이미지 서버(pstatic.net)로 직접 요청하면 CORS 에 막혀서, host_permissions 를 가진 background 가 받아 data URL(base64)로 돌려준다.
  * 2. 앱으로 보내기: 상품 값을 잠시 보관하고 앱의 상품 등록 화면을 연다. 화면이 준비되면(app-bridge.js) 값을 넘기고 보관함에서 지운다.
- * 3. 템플릿 사진 받기(관리자): 앱 화면이 보낸 받기 작업을 나무위키에서 받아 서버에 올린다. 내용은 src/namu/collector.js.
+ * 3. 템플릿 사진 받기(관리자): 앱 화면이 보낸 받기 작업을 나무위키(판매처는 판매처 사이트까지)에서 받아 서버에 올린다. 내용은 src/namu/collector.js.
  */
 
 /** 앱 주소. 운영 서버 고정 (로컬 개발용은 frontend 저장소의 -local 폴더) */
@@ -117,6 +117,15 @@ const takePayload = async () => {
   return entry.payload;
 };
 
+/** 앱 화면에서 온 메시지인지 */
+const isFromApp = (sender) => {
+  if (!sender.url) {
+    return false;
+  }
+
+  return new URL(sender.url).origin === APP_ORIGIN;
+};
+
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === PAYLOAD_ALARM) {
     clearPayload();
@@ -149,8 +158,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
-  /* 앱 화면(app-bridge.js)에서 온 받기 시작만 받는다 */
-  if (message.type === 'START_TEMPLATE_COLLECT' && sender.url && new URL(sender.url).origin === APP_ORIGIN && isStartTemplateCollect(message)) {
+  if (message.type === 'START_TEMPLATE_COLLECT') {
+    /* 앱 화면(app-bridge.js)에서 온 맞는 모양의 받기 시작만 받는다 */
+    if (!isFromApp(sender) || !isStartTemplateCollect(message)) {
+      return false;
+    }
+
     startTemplateCollect(message.collectJobIds, message.token).then(
       (result) => sendResponse(result),
       (e) => {
